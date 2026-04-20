@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.alert.mapper.AlertSmsLogMapper">
+
+    <resultMap id="AlertSmsLogMap" type="AlertSmsLogRecord">
+        <id property="id" column="id"/>
+        <result property="mpsId" column="mps_id"/>
+        <result property="pointName" column="point_name"/>
+        <result property="phoneNumber" column="phone_number"/>
+        <result property="alertLevel" column="alert_level"/>
+        <result property="alertLevelText" column="alert_level_text"/>
+        <result property="templateCode" column="template_code"/>
+        <result property="templateParamsJson" column="template_params_json"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="responseCode" column="response_code"/>
+        <result property="responseMessage" column="response_message"/>
+        <result property="sentAt" column="sent_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="AlertSmsLogRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO alert_sms_log (
+            mps_id,
+            point_name,
+            phone_number,
+            alert_level,
+            alert_level_text,
+            template_code,
+            template_params_json,
+            send_status,
+            response_code,
+            response_message,
+            sent_at
+        ) VALUES (
+            #{mpsId},
+            #{pointName},
+            #{phoneNumber},
+            #{alertLevel},
+            #{alertLevelText},
+            #{templateCode},
+            #{templateParamsJson},
+            #{sendStatus},
+            #{responseCode},
+            #{responseMessage},
+            #{sentAt}
+        )
+    </insert>
+
+    <select id="selectRecent" resultMap="AlertSmsLogMap">
+        SELECT *
+        FROM alert_sms_log
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.alert.mapper.AlertPointStateMapper">
+
+    <resultMap id="AlertPointStateMap" type="AlertPointStateRecord">
+        <id property="id" column="id"/>
+        <result property="mpsId" column="mps_id"/>
+        <result property="pointId" column="point_id"/>
+        <result property="pointName" column="point_name"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="alertLevel" column="alert_level"/>
+        <result property="alertLevelText" column="alert_level_text"/>
+        <result property="abnormal" column="is_abnormal"/>
+        <result property="valueValue" column="value_value"/>
+        <result property="diffValue" column="diff_value"/>
+        <result property="accValue" column="acc_value"/>
+        <result property="speedValue" column="speed_value"/>
+        <result property="lastSeenAt" column="last_seen_at"/>
+        <result property="lastAbnormalAt" column="last_abnormal_at"/>
+        <result property="lastNotifiedLevel" column="last_notified_level"/>
+        <result property="lastNotifiedAt" column="last_notified_at"/>
+        <result property="rawAlertJson" column="raw_alert_json"/>
+        <result property="rawTelemetryJson" column="raw_telemetry_json"/>
+    </resultMap>
+
+    <resultMap id="AlertPointStatusViewMap" type="AlertPointStatusView">
+        <result property="mpsId" column="mps_id"/>
+        <result property="pointId" column="point_id"/>
+        <result property="pointName" column="point_name"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="alertLevel" column="alert_level"/>
+        <result property="alertLevelText" column="alert_level_text"/>
+        <result property="abnormal" column="is_abnormal"/>
+        <result property="valueValue" column="value_value"/>
+        <result property="diffValue" column="diff_value"/>
+        <result property="accValue" column="acc_value"/>
+        <result property="speedValue" column="speed_value"/>
+        <result property="lastSeenAt" column="last_seen_at"/>
+        <result property="lastAbnormalAt" column="last_abnormal_at"/>
+        <result property="lastNotifiedLevel" column="last_notified_level"/>
+        <result property="lastNotifiedAt" column="last_notified_at"/>
+    </resultMap>
+
+    <select id="findByMpsId" resultMap="AlertPointStateMap">
+        SELECT *
+        FROM alert_point_state
+        WHERE mps_id = #{mpsId}
+        LIMIT 1
+    </select>
+
+    <insert id="upsert" parameterType="AlertPointStateRecord">
+        INSERT INTO alert_point_state (
+            mps_id,
+            point_id,
+            point_name,
+            category_name,
+            project_id,
+            project_name,
+            alert_level,
+            alert_level_text,
+            is_abnormal,
+            value_value,
+            diff_value,
+            acc_value,
+            speed_value,
+            last_seen_at,
+            last_abnormal_at,
+            last_notified_level,
+            last_notified_at,
+            raw_alert_json,
+            raw_telemetry_json
+        ) VALUES (
+            #{mpsId},
+            #{pointId},
+            #{pointName},
+            #{categoryName},
+            #{projectId},
+            #{projectName},
+            #{alertLevel},
+            #{alertLevelText},
+            #{abnormal},
+            #{valueValue},
+            #{diffValue},
+            #{accValue},
+            #{speedValue},
+            #{lastSeenAt},
+            #{lastAbnormalAt},
+            #{lastNotifiedLevel},
+            #{lastNotifiedAt},
+            #{rawAlertJson},
+            #{rawTelemetryJson}
+        )
+        ON DUPLICATE KEY UPDATE
+            point_id = VALUES(point_id),
+            point_name = VALUES(point_name),
+            category_name = VALUES(category_name),
+            project_id = VALUES(project_id),
+            project_name = VALUES(project_name),
+            alert_level = VALUES(alert_level),
+            alert_level_text = VALUES(alert_level_text),
+            is_abnormal = VALUES(is_abnormal),
+            value_value = VALUES(value_value),
+            diff_value = VALUES(diff_value),
+            acc_value = VALUES(acc_value),
+            speed_value = VALUES(speed_value),
+            last_seen_at = VALUES(last_seen_at),
+            last_abnormal_at = VALUES(last_abnormal_at),
+            last_notified_level = VALUES(last_notified_level),
+            last_notified_at = VALUES(last_notified_at),
+            raw_alert_json = VALUES(raw_alert_json),
+            raw_telemetry_json = VALUES(raw_telemetry_json)
+    </insert>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(1) FROM alert_point_state
+    </select>
+
+    <select id="selectPage" resultMap="AlertPointStatusViewMap">
+        SELECT
+            mps_id,
+            point_id,
+            point_name,
+            category_name,
+            project_id,
+            project_name,
+            alert_level,
+            alert_level_text,
+            is_abnormal,
+            value_value,
+            diff_value,
+            acc_value,
+            speed_value,
+            last_seen_at,
+            last_abnormal_at,
+            last_notified_level,
+            last_notified_at
+        FROM alert_point_state
+        ORDER BY is_abnormal DESC, last_seen_at DESC, mps_id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+</mapper>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.alert.mapper.AlertPollLogMapper">
+
+    <resultMap id="AlertPollLogMap" type="AlertPollLogRecord">
+        <id property="id" column="id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="status" column="status"/>
+        <result property="pointCount" column="point_count"/>
+        <result property="abnormalCount" column="abnormal_count"/>
+        <result property="smsSuccessCount" column="sms_success_count"/>
+        <result property="smsFailureCount" column="sms_failure_count"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="finishedAt" column="finished_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="AlertPollLogRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO alert_poll_log (
+            project_id,
+            project_name,
+            status,
+            point_count,
+            abnormal_count,
+            sms_success_count,
+            sms_failure_count,
+            error_message,
+            started_at,
+            finished_at
+        ) VALUES (
+            #{projectId},
+            #{projectName},
+            #{status},
+            #{pointCount},
+            #{abnormalCount},
+            #{smsSuccessCount},
+            #{smsFailureCount},
+            #{errorMessage},
+            #{startedAt},
+            #{finishedAt}
+        )
+    </insert>
+
+    <select id="selectRecent" resultMap="AlertPollLogMap">
+        SELECT *
+        FROM alert_poll_log
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

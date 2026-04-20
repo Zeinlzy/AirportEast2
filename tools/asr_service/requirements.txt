@@ -1,0 +1,8 @@
+numpy>=1.26,<3
+librosa==0.11.0
+soundfile==0.13.1
+funasr_onnx==0.4.1
+jieba==0.42.1
+modelscope==1.30.0
+websockets>=12,<16
+requests>=2.31,<3

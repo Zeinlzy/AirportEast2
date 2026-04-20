@@ -1,0 +1,207 @@
+spring:
+  application:
+    name: AirportEast2
+  config:
+    import: optional:file:./app.env[.properties],optional:file:./.env[.properties]
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  servlet:
+    multipart:
+      max-file-size: 32MB
+      max-request-size: 32MB
+
+server:
+  port: 8888
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+
+data:
+  module:
+    enabled: ${DATA_MODULE_ENABLED:true}
+    datasource:
+
+      #服务器数据库
+      #url: ${DATA_MODULE_DB_URL:jdbc:mysql://127.0.0.1:3306/airport_data?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+      #username: ${DATA_MODULE_DB_USERNAME:root}
+      #服务器数据库密码
+      #password: ${DATA_MODULE_DB_PASSWORD:userforqtz@admin666}
+
+      #本地开发数据库
+      url: ${DATA_MODULE_DB_URL:jdbc:mysql://127.0.0.1:3306/airporteast2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+      username: ${DATA_MODULE_DB_USERNAME:root}
+      #本地数据库开发密码
+      password: ${DATA_MODULE_DB_PASSWORD:root}
+
+
+      driver-class-name: ${DATA_MODULE_DB_DRIVER:com.mysql.cj.jdbc.Driver}
+      auto-initialize: ${DATA_MODULE_DB_AUTO_INITIALIZE:true}
+      schema-locations: ${DATA_MODULE_DB_SCHEMA_LOCATIONS:classpath*:db/mysql/V*.sql}
+      mapper-locations: ${DATA_MODULE_MAPPER_LOCATIONS:classpath*:mapper/*.xml}
+      type-aliases-package: ${DATA_MODULE_TYPE_ALIASES:com.qtz.airporteast2.data.model}
+
+voice:
+  websocket-path: /ws/voice/realtime
+  partial-interval-ms: ${ASR_PARTIAL_INTERVAL_MS:350}
+  audio-sample-rate: ${AUDIO_SAMPLE_RATE:16000}
+  max-audio-bytes: ${VOICE_MAX_AUDIO_BYTES:4194304}
+  discard-audio-during-speaking: ${VOICE_DISCARD_AUDIO_DURING_SPEAKING:true}
+  resume-listening-delay-ms: ${VOICE_RESUME_LISTENING_DELAY_MS:200}
+  asr:
+    base-url: ${ASR_SERVICE_URL:http://127.0.0.1:9001}
+    partial-path: ${ASR_PARTIAL_PATH:/asr/partial}
+    final-path: ${ASR_FINAL_PATH:/asr/final}
+    timeout-ms: ${ASR_TIMEOUT_MS:15000}
+    stream-url: ${ASR_STREAM_URL:ws://127.0.0.1:9002/asr/ws}
+    stream-enabled: ${ASR_STREAM_ENABLED:true}
+    stream-timeout-ms: ${ASR_STREAM_TIMEOUT_MS:15000}
+  vad:
+    enabled: ${VAD_ENABLED:true}
+    mode: ${VAD_MODE:silero}
+    energy-threshold: ${VAD_ENERGY_THRESHOLD:0.010}
+    silero-threshold: ${VAD_SILERO_THRESHOLD:0.5}
+    window-ms: ${VAD_WINDOW_MS:32}
+    fallback-to-rms: ${VAD_FALLBACK_TO_RMS:true}
+    silero-model-path: ${VAD_SILERO_MODEL_PATH:models/silero_vad.onnx}
+    pre-speech-buffer-ms: ${VAD_PRE_SPEECH_BUFFER_MS:240}
+    speech-start-confirm-ms: ${VAD_SPEECH_START_CONFIRM_MS:160}
+    min-speech-ms: ${VAD_MIN_SPEECH_MS:220}
+    silence-ms: ${VAD_SILENCE_MS:600}
+    min-final-audio-bytes: ${VAD_MIN_FINAL_AUDIO_BYTES:2400}
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+    generate-path: ${OLLAMA_GENERATE_PATH:/api/generate}
+    embeddings-path: ${OLLAMA_EMBEDDINGS_PATH:/api/embeddings}
+    model: ${OLLAMA_MODEL:qwen2.5:3b}
+    realtime-model: ${OLLAMA_REALTIME_MODEL:qwen2.5:1.5b}
+    temperature: ${OLLAMA_TEMPERATURE:0.2}
+    timeout-ms: ${OLLAMA_TIMEOUT_MS:120000}
+  tts:
+    base-url: ${TTS_SERVICE_URL:http://127.0.0.1:9102}
+    stream-path: ${TTS_STREAM_PATH:/tts/stream}
+    timeout-ms: ${TTS_TIMEOUT_MS:30000}
+  rag:
+    enabled: ${RAG_ENABLED:true}
+    mode: ${RAG_MODE:vector} # simple|vector
+    answer-policy: ${RAG_ANSWER_POLICY:llm} # kb_only|llm
+    top-k: ${RAG_TOP_K:5}
+    min-score: ${RAG_MIN_SCORE:1}
+    knowledge-file: ${RAG_KNOWLEDGE_FILE:}
+    snippets: []
+    docs-path: ${RAG_DOCS_PATH:data/docs}
+    embedding-model: ${RAG_EMBED_MODEL:mxbai-embed-large}
+    embedding-dimensions: ${RAG_EMBED_DIMS:1024}
+    chunk-size: ${RAG_CHUNK_SIZE:800}
+    chunk-overlap: ${RAG_CHUNK_OVERLAP:120}
+    min-similarity: ${RAG_MIN_SIMILARITY:0.55}
+    diversify-by-document: ${RAG_DIVERSIFY_BY_DOCUMENT:true}
+    max-per-document: ${RAG_MAX_PER_DOCUMENT:2}
+    candidate-multiplier: ${RAG_CANDIDATE_MULTIPLIER:4}
+    candidate-max: ${RAG_CANDIDATE_MAX:20}
+    llm-rerank-enabled: ${RAG_LLM_RERANK_ENABLED:false}
+    llm-rerank-window: ${RAG_LLM_RERANK_WINDOW:12}
+    llm-rerank-timeout-ms: ${RAG_LLM_RERANK_TIMEOUT_MS:2500}
+    auto-index: ${RAG_AUTO_INDEX:false}
+    watch-enabled: ${RAG_WATCH_ENABLED:true}
+    watch-debounce-ms: ${RAG_WATCH_DEBOUNCE_MS:1200}
+    watch-initial-index: ${RAG_WATCH_INITIAL_INDEX:true}
+    fast-prompt-max-chars: ${RAG_FAST_PROMPT_MAX_CHARS:600}
+    prompt-max-chars: ${RAG_PROMPT_MAX_CHARS:2400}
+    high-precision-timeout-ms: ${RAG_HIGH_PRECISION_TIMEOUT_MS:6000}
+  structured:
+    timeout-ms: ${VOICE_STRUCTURED_TIMEOUT_MS:300}
+  security:
+    jwt-secret: ${JWT_SECRET:}
+
+sms:
+  enabled: ${SMS_ENABLED:false}
+  internal-test-endpoint-enabled: ${SMS_INTERNAL_TEST_ENDPOINT_ENABLED:true}
+  aliyun:
+    endpoint: ${SMS_ENDPOINT:dysmsapi.aliyuncs.com}
+    region-id: ${SMS_REGION_ID:cn-hangzhou}
+    access-key-id: ${SMS_ACCESS_KEY_ID:${ALIBABA_CLOUD_ACCESS_KEY_ID:}}
+    access-key-secret: ${SMS_ACCESS_KEY_SECRET:${ALIBABA_CLOUD_ACCESS_KEY_SECRET:}}
+    sign-name: 擎天筑深圳科技
+    alert-template-code: SMS_504910437
+    connect-timeout-ms: ${SMS_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${SMS_READ_TIMEOUT_MS:5000}
+    retry-max-attempts: ${SMS_RETRY_MAX_ATTEMPTS:3}
+    retry-backoff-ms: ${SMS_RETRY_BACKOFF_MS:1000}
+
+alert:
+  module:
+    enabled: ${ALERT_MODULE_ENABLED:true}
+    scheduler:
+      fixed-delay-ms: ${ALERT_SCHEDULER_FIXED_DELAY_MS:43200000}
+      initial-delay-ms: ${ALERT_SCHEDULER_INITIAL_DELAY_MS:10000}
+    notification:
+      cooldown-ms: ${ALERT_NOTIFICATION_COOLDOWN_MS:60000}
+      sms-send-parallelism: ${ALERT_NOTIFICATION_SMS_SEND_PARALLELISM:4}
+      sms-send-queue-capacity: ${ALERT_NOTIFICATION_SMS_SEND_QUEUE_CAPACITY:100}
+    datasource:
+      url: ${ALERT_MODULE_DB_URL:${DATA_MODULE_DB_URL:jdbc:mysql://127.0.0.1:3306/airport_data?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}}
+      username: ${ALERT_MODULE_DB_USERNAME:${DATA_MODULE_DB_USERNAME:root}}
+      password: ${ALERT_MODULE_DB_PASSWORD:${DATA_MODULE_DB_PASSWORD:root}}
+      driver-class-name: ${ALERT_MODULE_DB_DRIVER:${DATA_MODULE_DB_DRIVER:com.mysql.cj.jdbc.Driver}}
+      auto-initialize: ${ALERT_MODULE_DB_AUTO_INITIALIZE:true}
+      schema-locations: ${ALERT_MODULE_DB_SCHEMA_LOCATIONS:classpath*:db/mysql/V*.sql}
+      mapper-locations: ${ALERT_MODULE_MAPPER_LOCATIONS:classpath*:mapper/alert/*.xml}
+      type-aliases-package: ${ALERT_MODULE_TYPE_ALIASES:com.qtz.airporteast2.alert.model}
+  source:
+    base-url: ${ALERT_SOURCE_BASE_URL:}
+    connect-timeout-ms: ${ALERT_SOURCE_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${ALERT_SOURCE_READ_TIMEOUT_MS:10000}
+    outside-web-api:
+      auth-path: ${ALERT_SOURCE_AUTH_PATH:/api/users/login}
+      project-list-path: ${ALERT_SOURCE_PROJECT_LIST_PATH:/api/project/getProjectList}
+      mps-path: ${ALERT_SOURCE_MPS_PATH:/api/mps/getProjectMps}
+      telemetry-path: ${ALERT_SOURCE_TELEMETRY_PATH:/api/data/getThirdPartyDataByMpsId}
+      alert-path: ${ALERT_SOURCE_ALERT_PATH:/api/alert/getAlertInfo}
+      username: ${ALERT_SOURCE_USERNAME:}
+      password: ${ALERT_SOURCE_PASSWORD:}
+      client-type: ${ALERT_SOURCE_CLIENT_TYPE:Server}
+      category-id: ${ALERT_SOURCE_CATEGORY_ID:}
+      include-stop: ${ALERT_SOURCE_INCLUDE_STOP:false}
+
+kb:
+  datasource:
+    url: ${KB_DB_URL:jdbc:postgresql://127.0.0.1:15434/airport_east}
+    username: ${KB_DB_USER:airport_user}
+    password: ${KB_DB_PASSWORD:ChangeMe_20260309}
+    driver-class-name: ${KB_DB_DRIVER:org.postgresql.Driver}
+
+springdoc:
+  # Expose data module and internal SMS test APIs in Swagger
+  packages-to-scan: com.qtz.airporteast2.data.controller,com.qtz.airporteast2.sms.controller,com.qtz.airporteast2.alert.controller
+  paths-to-match: /api/data/**,/api/internal/sms/**,/api/alert/**
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+    urls-primary-name: data
+    tags-sorter: alpha
+    operations-sorter: alpha
+    try-it-out-enabled: true
+    default-models-expand-depth: 1
+    default-model-expand-depth: 1
+    display-request-duration: true
+    display-operation-id: false
+    doc-expansion: list
+    filter: true
+    show-request-headers: true
+    persist-authorization: true
+    locale: zh_CN
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.qtz.airporteast2.voice.kb: ${KB_LOG_LEVEL:DEBUG}
+    com.qtz.airporteast2.voice.kb.service.impl.OllamaEmbeddingClient: ${KB_OLLAMA_LOG_LEVEL:DEBUG}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.alert.mapper.AlertMonitorConfigMapper">
+
+    <resultMap id="AlertMonitorConfigMap" type="AlertMonitorConfigRecord">
+        <id property="id" column="id"/>
+        <result property="enabled" column="enabled"/>
+        <result property="projectId" column="project_id"/>
+        <result property="projectName" column="project_name"/>
+        <result property="recipientsJson" column="recipients_json"/>
+    </resultMap>
+
+    <select id="findLatest" resultMap="AlertMonitorConfigMap">
+        SELECT id, enabled, project_id, project_name, recipients_json
+        FROM alert_monitor_config
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="AlertMonitorConfigRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO alert_monitor_config (enabled, project_id, project_name, recipients_json)
+        VALUES (#{enabled}, #{projectId}, #{projectName}, #{recipientsJson})
+    </insert>
+
+    <update id="updateById">
+        UPDATE alert_monitor_config
+        SET enabled = #{enabled},
+            project_id = #{projectId},
+            project_name = #{projectName},
+            recipients_json = #{recipientsJson}
+        WHERE id = #{id}
+    </update>
+</mapper>

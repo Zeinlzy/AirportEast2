@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.data.mapper.PileConstructionLogMapper">
+
+    <resultMap id="PileConstructionLogMap" type="PileConstructionLogRecord">
+        <id property="id" column="id"/>
+        <result property="pileNumber" column="pile_number"/>
+        <result property="plannedStartDate" column="planned_start_date" jdbcType="DATE"/>
+        <result property="plannedEndDate" column="planned_end_date" jdbcType="DATE"/>
+        <result property="actualStartDate" column="actual_start_date" jdbcType="DATE"/>
+        <result property="actualEndDate" column="actual_end_date" jdbcType="DATE"/>
+        <result property="status" column="status"/>
+        <result property="designedPileTopElevation" column="designed_pile_top_elevation" jdbcType="DECIMAL"/>
+        <result property="designedPileBottomElevation" column="designed_pile_bottom_elevation" jdbcType="DECIMAL"/>
+        <result property="designedPileLength" column="designed_pile_length" jdbcType="DECIMAL"/>
+        <result property="overpourHeight" column="overpour_height" jdbcType="DECIMAL"/>
+        <result property="designedVolume" column="designed_volume" jdbcType="DECIMAL"/>
+        <result property="concreteGrade" column="concrete_grade"/>
+        <result property="originalGroundElevation" column="original_ground_elevation" jdbcType="DECIMAL"/>
+        <result property="casingTopElevation" column="casing_top_elevation" jdbcType="DECIMAL"/>
+        <result property="holeDepth" column="hole_depth" jdbcType="DECIMAL"/>
+        <result property="actualHoleDepth" column="actual_hole_depth" jdbcType="DECIMAL"/>
+        <result property="reportedVolume" column="reported_volume" jdbcType="DECIMAL"/>
+        <result property="actualPouredVolume" column="actual_poured_volume" jdbcType="DECIMAL"/>
+        <result property="actualPileTopElevation" column="actual_pile_top_elevation" jdbcType="DECIMAL"/>
+        <result property="actualOverpourHeight" column="actual_overpour_height" jdbcType="DECIMAL"/>
+        <result property="pouringDate" column="pouring_date" jdbcType="DATE"/>
+        <result property="startTime" column="start_time" jdbcType="TIME"/>
+        <result property="endTime" column="end_time" jdbcType="TIME"/>
+        <result property="specialSituation" column="special_situation"/>
+        <result property="dutyPerson" column="duty_person"/>
+        <result property="remarks" column="remarks"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, pile_number, planned_start_date, planned_end_date, actual_start_date, actual_end_date, status,
+        designed_pile_top_elevation, designed_pile_bottom_elevation, designed_pile_length,
+        overpour_height, designed_volume, concrete_grade, original_ground_elevation, casing_top_elevation,
+        hole_depth, actual_hole_depth, reported_volume, actual_poured_volume, actual_pile_top_elevation,
+        actual_overpour_height, pouring_date, start_time, end_time, special_situation, duty_person, remarks,
+        created_at, updated_at
+    </sql>
+
+    <sql id="fullInsertColumns">
+        pile_number, planned_start_date, planned_end_date, actual_start_date, actual_end_date, status,
+        designed_pile_top_elevation, designed_pile_bottom_elevation, designed_pile_length,
+        overpour_height, designed_volume, concrete_grade, original_ground_elevation, casing_top_elevation,
+        hole_depth, actual_hole_depth, reported_volume, actual_poured_volume, actual_pile_top_elevation,
+        actual_overpour_height, pouring_date, start_time, end_time, special_situation, duty_person, remarks
+    </sql>
+
+    <sql id="fullInsertValues">
+        #{pileNumber}, #{plannedStartDate}, #{plannedEndDate}, #{actualStartDate}, #{actualEndDate}, #{status},
+        #{designedPileTopElevation}, #{designedPileBottomElevation}, #{designedPileLength},
+        #{overpourHeight}, #{designedVolume}, #{concreteGrade}, #{originalGroundElevation}, #{casingTopElevation},
+        #{holeDepth}, #{actualHoleDepth}, #{reportedVolume}, #{actualPouredVolume}, #{actualPileTopElevation},
+        #{actualOverpourHeight}, #{pouringDate}, #{startTime}, #{endTime}, #{specialSituation}, #{dutyPerson}, #{remarks}
+    </sql>
+
+    <sql id="pileDetailInsertColumns">
+        pile_number,
+        actual_start_date, actual_end_date, status,
+        designed_pile_top_elevation, designed_pile_bottom_elevation, designed_pile_length,
+        overpour_height, designed_volume, concrete_grade, original_ground_elevation, casing_top_elevation,
+        hole_depth, actual_hole_depth, reported_volume, actual_poured_volume, actual_pile_top_elevation,
+        actual_overpour_height, pouring_date, start_time, end_time, special_situation, duty_person, remarks
+    </sql>
+
+    <sql id="scheduleInsertColumns">
+        pile_number, planned_start_date, planned_end_date, actual_start_date, actual_end_date, status
+    </sql>
+
+    <insert id="insert" parameterType="PileConstructionLogRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pile_construction_log (<include refid="fullInsertColumns"/>)
+        VALUES (<include refid="fullInsertValues"/>)
+    </insert>
+
+    <insert id="batchUpsertPileDetails" parameterType="java.util.List">
+        INSERT INTO pile_construction_log (<include refid="pileDetailInsertColumns"/>)
+        VALUES
+        <foreach collection="records" item="r" separator=",">
+            (#{r.pileNumber}, #{r.actualStartDate}, #{r.actualEndDate}, #{r.status},
+             #{r.designedPileTopElevation}, #{r.designedPileBottomElevation}, #{r.designedPileLength},
+             #{r.overpourHeight}, #{r.designedVolume}, #{r.concreteGrade}, #{r.originalGroundElevation}, #{r.casingTopElevation},
+             #{r.holeDepth}, #{r.actualHoleDepth}, #{r.reportedVolume}, #{r.actualPouredVolume}, #{r.actualPileTopElevation},
+             #{r.actualOverpourHeight}, #{r.pouringDate}, #{r.startTime}, #{r.endTime}, #{r.specialSituation}, #{r.dutyPerson}, #{r.remarks})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            actual_start_date = COALESCE(VALUES(actual_start_date), actual_start_date),
+            actual_end_date = COALESCE(VALUES(actual_end_date), actual_end_date),
+            status = CASE
+                WHEN COALESCE(VALUES(actual_end_date), actual_end_date) IS NOT NULL THEN '已完成'
+                WHEN COALESCE(VALUES(actual_start_date), actual_start_date) IS NOT NULL THEN '施工中'
+                ELSE '未开始'
+            END,
+            designed_pile_top_elevation = VALUES(designed_pile_top_elevation),
+            designed_pile_bottom_elevation = VALUES(designed_pile_bottom_elevation),
+            designed_pile_length = VALUES(designed_pile_length),
+            overpour_height = VALUES(overpour_height),
+            designed_volume = VALUES(designed_volume),
+            concrete_grade = VALUES(concrete_grade),
+            original_ground_elevation = VALUES(original_ground_elevation),
+            casing_top_elevation = VALUES(casing_top_elevation),
+            hole_depth = VALUES(hole_depth),
+            actual_hole_depth = VALUES(actual_hole_depth),
+            reported_volume = VALUES(reported_volume),
+            actual_poured_volume = VALUES(actual_poured_volume),
+            actual_pile_top_elevation = VALUES(actual_pile_top_elevation),
+            actual_overpour_height = VALUES(actual_overpour_height),
+            pouring_date = VALUES(pouring_date),
+            start_time = VALUES(start_time),
+            end_time = VALUES(end_time),
+            special_situation = VALUES(special_situation),
+            duty_person = VALUES(duty_person),
+            remarks = VALUES(remarks)
+    </insert>
+
+    <insert id="batchUpsertSchedule" parameterType="java.util.List">
+        INSERT INTO pile_construction_log (<include refid="scheduleInsertColumns"/>)
+        VALUES
+        <foreach collection="records" item="r" separator=",">
+            (#{r.pileNumber}, #{r.plannedStartDate}, #{r.plannedEndDate}, #{r.actualStartDate}, #{r.actualEndDate}, #{r.status})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            planned_start_date = VALUES(planned_start_date),
+            planned_end_date = VALUES(planned_end_date),
+            actual_start_date = COALESCE(VALUES(actual_start_date), actual_start_date),
+            actual_end_date = COALESCE(VALUES(actual_end_date), actual_end_date),
+            status = CASE
+                WHEN COALESCE(VALUES(actual_end_date), actual_end_date) IS NOT NULL THEN '已完成'
+                WHEN COALESCE(VALUES(actual_start_date), actual_start_date) IS NOT NULL THEN '施工中'
+                ELSE '未开始'
+            END
+    </insert>
+
+    <select id="findAll" resultMap="PileConstructionLogMap">
+        SELECT <include refid="allColumns"/>
+        FROM pile_construction_log
+        ORDER BY id ASC
+    </select>
+
+    <select id="findById" resultMap="PileConstructionLogMap">
+        SELECT <include refid="allColumns"/>
+        FROM pile_construction_log
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="findByPileNumber" resultMap="PileConstructionLogMap">
+        SELECT <include refid="allColumns"/>
+        FROM pile_construction_log
+        WHERE pile_number = #{pileNumber}
+        LIMIT 1
+    </select>
+
+    <update id="updateById" parameterType="PileConstructionLogRecord">
+        UPDATE pile_construction_log
+        SET pile_number = #{pileNumber},
+            planned_start_date = #{plannedStartDate},
+            planned_end_date = #{plannedEndDate},
+            actual_start_date = #{actualStartDate},
+            actual_end_date = #{actualEndDate},
+            status = #{status},
+            designed_pile_top_elevation = #{designedPileTopElevation},
+            designed_pile_bottom_elevation = #{designedPileBottomElevation},
+            designed_pile_length = #{designedPileLength},
+            overpour_height = #{overpourHeight},
+            designed_volume = #{designedVolume},
+            concrete_grade = #{concreteGrade},
+            original_ground_elevation = #{originalGroundElevation},
+            casing_top_elevation = #{casingTopElevation},
+            hole_depth = #{holeDepth},
+            actual_hole_depth = #{actualHoleDepth},
+            reported_volume = #{reportedVolume},
+            actual_poured_volume = #{actualPouredVolume},
+            actual_pile_top_elevation = #{actualPileTopElevation},
+            actual_overpour_height = #{actualOverpourHeight},
+            pouring_date = #{pouringDate},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            special_situation = #{specialSituation},
+            duty_person = #{dutyPerson},
+            remarks = #{remarks}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM pile_construction_log
+        WHERE id = #{id}
+    </delete>
+</mapper>

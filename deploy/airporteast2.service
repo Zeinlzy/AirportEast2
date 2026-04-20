@@ -1,0 +1,19 @@
+[Unit]
+Description=AirportEast2 Spring Boot Application
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/airporteast2
+EnvironmentFile=/opt/airporteast2/app.env
+ExecStart=/usr/bin/java -jar /opt/airporteast2/target/AirportEast2-0.0.1-SNAPSHOT.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

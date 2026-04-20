@@ -1,0 +1,132 @@
+﻿services:
+  postgres:
+    image: ${PGVECTOR_IMAGE:-pgvector/pgvector:pg16}
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-15434}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-airport_east}
+      POSTGRES_USER: ${POSTGRES_USER:-airport_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMe_20260309}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deploy/sql/init-kb.sql:/docker-entrypoint-initdb.d/10-init-kb.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-airport_user} -d ${POSTGRES_DB:-airport_east}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "OLLAMA_HOST=http://127.0.0.1:11434 ollama list > /dev/null 2>&1 || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+  vocotype-http:
+    build:
+      context: .
+      dockerfile: ./tools/asr_service/Dockerfile
+    image: ${ASR_IMAGE:-airporteast2-asr:delivery}
+    restart: unless-stopped
+    ports:
+      - "${ASR_HTTP_PORT:-9001}:9001"
+    environment:
+      FUNASR_DEVICE: ${FUNASR_DEVICE:-cpu}
+      FUNASR_LANG: ${FUNASR_LANG:-zh}
+      FUNASR_USE_VAD: ${FUNASR_USE_VAD:-false}
+      FUNASR_USE_PUNC: ${FUNASR_USE_PUNC:-true}
+      FUNASR_BATCH_SIZE_S: ${FUNASR_BATCH_SIZE_S:-60}
+      OMP_NUM_THREADS: ${FUNASR_OMP_NUM_THREADS:-8}
+      ASR_HOST: 0.0.0.0
+      ASR_PORT: 9001
+    command: ["python", "/opt/asr/vocotype_asr_server.py"]
+    volumes:
+      - asr_cache:/root/.cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9001/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  vocotype-ws:
+    build:
+      context: .
+      dockerfile: ./tools/asr_service/Dockerfile
+    image: ${ASR_IMAGE:-airporteast2-asr:delivery}
+    restart: unless-stopped
+    ports:
+      - "${ASR_WS_PORT:-9002}:9002"
+    depends_on:
+      vocotype-http:
+        condition: service_healthy
+    environment:
+      FUNASR_DEVICE: ${FUNASR_DEVICE:-cpu}
+      FUNASR_LANG: ${FUNASR_LANG:-zh}
+      FUNASR_USE_VAD: ${FUNASR_USE_VAD:-false}
+      FUNASR_USE_PUNC: ${FUNASR_USE_PUNC:-true}
+      FUNASR_USE_PARTIAL_PUNC: ${FUNASR_USE_PARTIAL_PUNC:-false}
+      FUNASR_BATCH_SIZE_S: ${FUNASR_BATCH_SIZE_S:-60}
+      OMP_NUM_THREADS: ${FUNASR_OMP_NUM_THREADS:-8}
+      ASR_WS_HOST: 0.0.0.0
+      ASR_WS_PORT: 9002
+      ASR_WS_PATH: /asr/ws
+      ASR_PARTIAL_INTERVAL_MS: ${ASR_PARTIAL_INTERVAL_MS:-420}
+      ASR_PARTIAL_WINDOW_SEC: ${ASR_PARTIAL_WINDOW_SEC:-8}
+      ASR_MIN_PARTIAL_AUDIO_MS: ${ASR_MIN_PARTIAL_AUDIO_MS:-520}
+      ASR_MAX_BUFFER_SEC: ${ASR_MAX_BUFFER_SEC:-30}
+      ASR_PARTIAL_TIMEOUT_SEC: ${ASR_PARTIAL_TIMEOUT_SEC:-15}
+      ASR_FINAL_TIMEOUT_SEC: ${ASR_FINAL_TIMEOUT_SEC:-30}
+    command: ["python", "/opt/asr/vocotype_asr_ws_server.py"]
+    volumes:
+      - asr_cache:/root/.cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "from websockets.sync.client import connect; ws = connect('ws://127.0.0.1:9002/asr/ws', open_timeout=5); msg = ws.recv(timeout=5); ws.close(); assert 'ready' in msg"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  piper-tts:
+    build:
+      context: .
+      dockerfile: ./tools/tts_service/Dockerfile
+    image: ${TTS_IMAGE:-airporteast2-tts:delivery}
+    restart: unless-stopped
+    ports:
+      - "${TTS_PORT:-9102}:9102"
+    environment:
+      TTS_HOST: 0.0.0.0
+      TTS_PORT: 9102
+      TTS_SAMPLE_RATE: ${TTS_SAMPLE_RATE:-16000}
+      PIPER_USE_CUDA: ${PIPER_USE_CUDA:-true}
+      PIPER_MODEL: /models/${PIPER_MODEL_FILE:-zh_CN-huayan-medium.onnx}
+      PIPER_CONFIG: /models/${PIPER_CONFIG_FILE:-zh_CN-huayan-medium.onnx.json}
+    command: ["python", "/opt/tts/piper_tts_server.py"]
+    volumes:
+      - ./models/piper:/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9102/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  postgres_data:
+    name: airporteast2_postgres_data
+  ollama_data:
+    name: airporteast2_ollama_data
+  asr_cache:
+    name: airporteast2_asr_cache

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.data.mapper.HubControlPointResultMapper">
+
+    <resultMap id="HubControlPointResultMap" type="HubControlPointResultRecord">
+        <id property="id" column="id"/>
+        <result property="pointCode" column="point_code"/>
+        <result property="coordinateX" column="coordinate_x" jdbcType="DECIMAL"/>
+        <result property="coordinateY" column="coordinate_y" jdbcType="DECIMAL"/>
+        <result property="elevation" column="elevation" jdbcType="DECIMAL"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="HubControlPointResultRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hub_control_point_result
+        (point_code, coordinate_x, coordinate_y, elevation, remark)
+        VALUES
+        (#{pointCode}, #{coordinateX}, #{coordinateY}, #{elevation}, #{remark})
+    </insert>
+
+    <select id="findAll" resultMap="HubControlPointResultMap">
+        SELECT id, point_code, coordinate_x, coordinate_y, elevation, remark
+        FROM hub_control_point_result
+        ORDER BY id ASC
+    </select>
+
+    <select id="findById" resultMap="HubControlPointResultMap">
+        SELECT id, point_code, coordinate_x, coordinate_y, elevation, remark
+        FROM hub_control_point_result
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="findByPointCode" resultMap="HubControlPointResultMap">
+        SELECT id, point_code, coordinate_x, coordinate_y, elevation, remark
+        FROM hub_control_point_result
+        WHERE point_code = #{pointCode}
+        LIMIT 1
+    </select>
+
+    <update id="updateById" parameterType="HubControlPointResultRecord">
+        UPDATE hub_control_point_result
+        SET point_code = #{pointCode},
+            coordinate_x = #{coordinateX},
+            coordinate_y = #{coordinateY},
+            elevation = #{elevation},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM hub_control_point_result
+        WHERE id = #{id}
+    </delete>
+</mapper>

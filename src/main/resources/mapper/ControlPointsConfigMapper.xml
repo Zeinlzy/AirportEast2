@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qtz.airporteast2.data.mapper.ControlPointsConfigMapper">
+
+    <resultMap id="ControlPointsConfigMap" type="ControlPointsConfigRecord">
+        <id property="id" column="id"/>
+        <result property="dataJson" column="data_json"/>
+    </resultMap>
+
+    <select id="findLatest" resultMap="ControlPointsConfigMap">
+        SELECT id, data_json
+        FROM control_points_config
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="ControlPointsConfigRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO control_points_config
+        (data_json)
+        VALUES
+        (#{dataJson})
+    </insert>
+
+    <update id="updateById">
+        UPDATE control_points_config
+        SET data_json = #{dataJson}
+        WHERE id = #{id}
+    </update>
+</mapper>

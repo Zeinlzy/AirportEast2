@@ -1,0 +1,5 @@
+**/__pycache__/
+**/*.py[cod]
+**/*.pyc.*
+tools/asr_service/*.log
+tools/asr_service/*.bak_*
