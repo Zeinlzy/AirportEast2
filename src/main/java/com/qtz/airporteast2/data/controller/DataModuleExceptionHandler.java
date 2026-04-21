@@ -242,7 +242,7 @@ public class DataModuleExceptionHandler {
                     "DATA_DB_NOT_FOUND",
                     "数据模块数据库不存在",
                     List.of("当前数据库名称尚未创建"),
-                    "请先初始化 airporteast2 数据库后再试",
+                    "请先初始化 airport_data 数据库后再试",
                     ex
             );
         }

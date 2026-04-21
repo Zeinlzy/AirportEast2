@@ -229,7 +229,7 @@ journalctl -u airporteast2 -f
 因此应用环境变量建议保持:
 
 - `KB_DB_URL=jdbc:postgresql://127.0.0.1:15434/airport_east`
-- `DATA_MODULE_DB_URL=jdbc:mysql://127.0.0.1:3306/airporteast2?...`
+- `DATA_MODULE_DB_URL=jdbc:mysql://127.0.0.1:3306/airport_data?...`
 - `OLLAMA_BASE_URL=http://127.0.0.1:11434`
 - `ASR_SERVICE_URL=http://127.0.0.1:9001`
 - `ASR_STREAM_URL=ws://127.0.0.1:9002/asr/ws`

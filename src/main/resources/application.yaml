@@ -34,7 +34,7 @@ data:
       #password: ${DATA_MODULE_DB_PASSWORD:userforqtz@admin666}
 
       #本地开发数据库
-      url: ${DATA_MODULE_DB_URL:jdbc:mysql://127.0.0.1:3306/airporteast2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+      url: ${DATA_MODULE_DB_URL:jdbc:mysql://127.0.0.1:3306/airport_data?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
       username: ${DATA_MODULE_DB_USERNAME:root}
       #本地数据库开发密码
       password: ${DATA_MODULE_DB_PASSWORD:root}
